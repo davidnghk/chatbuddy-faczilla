@@ -1,3 +1,33 @@
+# ChatBuddy by FacZilla
+
+> **Independent product forked from [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server) (MIT License)**
+
+**ChatBuddy** is an independent AI voice assistant platform developed by FacZilla, built on the open-source xiaozhi-esp32-server foundation. It provides multilingual ASR (Automatic Speech Recognition), TTS (Text-to-Speech), and conversation capabilities with custom enhancements for Cantonese, English, Filipino, Indonesian, and Vietnamese.
+
+---
+
+## Key Features (FacZilla Enhancements)
+
+- **Multilingual ASR**: Qwen3-ASR integration with support for Cantonese, Mandarin, English, Filipino, Indonesian, Vietnamese
+- **Code-Switching Support**: Handles mixed-language conversations seamlessly
+- **OpenCC Integration**: Automatic Simplified-to-Traditional Chinese conversion
+- **Low-Latency IVRS**: Optimized for real-time voice response systems
+- **Custom Voice Profiles**: Cantonese (曉佳 HiuGaai), Mandarin, English, and Southeast Asian languages
+
+---
+
+## Original Project Attribution
+
+This product is a fork of [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server), originally developed by Professor Siyuan Liu's Team (South China University of Technology).
+
+- **Original License**: MIT License
+- **Upstream Repository**: https://github.com/xinnan-tech/xiaozhi-esp32-server
+- **License File**: See [LICENSE](LICENSE)
+
+---
+
+## Original README (Chinese)
+
 [![Banners](docs/images/banner1.png)](https://github.com/xinnan-tech/xiaozhi-esp32-server)
 
 <h1 align="center">小智后端服务xiaozhi-esp32-server</h1>
@@ -19,9 +49,9 @@
 <p align="center">
   <a href="./README.md"><img alt="简体中文版自述文件" src="https://img.shields.io/badge/简体中文-DBEDFA"></a>
   <a href="./docs/readme/README_en.md"><img alt="README in English" src="https://img.shields.io/badge/English-DFE0E5"></a>
-  <a href="./docs/readme/README_vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng Việt-DFE0E5"></a>
+  <a href="./docs/readme/README_vi.md"><img alt="Tiếng Việt" src="https://img.shields.io/badge/Tiếng%20Việt-DFE0E5"></a>
   <a href="./docs/readme/README_de.md"><img alt="Deutsch" src="https://img.shields.io/badge/Deutsch-DFE0E5"></a>
-  <a href="./docs/readme/README_pt_BR.md"><img alt="Português (Brasil)" src="https://img.shields.io/badge/Português (Brasil)-DFE0E5"></a>
+  <a href="./docs/readme/README_pt_BR.md"><img alt="Português (Brasil)" src="https://img.shields.io/badge/Português%20(Brasil)-DFE0E5"></a>
   <a href="https://github.com/xinnan-tech/xiaozhi-esp32-server/releases">
     <img alt="GitHub Contributors" src="https://img.shields.io/github/v/release/xinnan-tech/xiaozhi-esp32-server?logo=docker" />
   </a>
