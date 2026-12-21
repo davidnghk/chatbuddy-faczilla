@@ -18,6 +18,8 @@ class ASRProvider(ASRProviderBase):
         self.model = config.get("model_name")        
         self.output_dir = config.get("output_dir")
         self.delete_audio_file = delete_audio_file
+        # FacZilla custom: language support for multilingual ASR
+        self.language = config.get("language", "auto")
 
         os.makedirs(self.output_dir, exist_ok=True)
 
@@ -40,7 +42,13 @@ class ASRProvider(ASRProviderBase):
             data = {
                 "model": self.model
             }
-
+            
+            # FacZilla custom: add language parameter for multilingual support
+            if self.language and self.language != "auto":
+                data["language"] = self.language
+            elif self.language == "auto":
+                # Let the model auto-detect language (Qwen3-ASR feature)
+                pass
 
             with open(file_path, "rb") as audio_file:  # 使用with语句确保文件关闭
                 files = {
