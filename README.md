@@ -16,6 +16,23 @@
 
 ---
 
+## Quick Start (Docker)
+
+```bash
+# Pull the image from Docker Hub
+docker pull letsapp/chatbuddy-faczilla:latest
+
+# Run with docker-compose (recommended)
+git clone https://github.com/davidnghk/chatbuddy-faczilla.git
+cd chatbuddy-faczilla
+docker compose up -d
+
+# API: http://localhost:8004
+# OTA: http://localhost:8005
+```
+
+---
+
 ## Original Project Attribution
 
 This product is a fork of [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server), originally developed by Professor Siyuan Liu's Team (South China University of Technology).

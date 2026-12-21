@@ -32,12 +32,16 @@
 
 2. **Using Docker Compose** (recommended):
    ```bash
-   cd main/xiaozhi-server
+   # Pull pre-built image from Docker Hub
+   docker pull letsapp/chatbuddy-faczilla:latest
+   
+   # Or build locally
+   cd chatbuddy-faczilla
    docker compose up -d
    ```
 
 3. **Access the services**:
-   - API Server: `http://localhost:8000`
+   - API Server: `http://localhost:8004`
    - Web Interface: `http://localhost:8002`
    - Admin Panel: `http://localhost:8003`
 
