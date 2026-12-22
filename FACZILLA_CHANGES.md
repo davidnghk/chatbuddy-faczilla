@@ -161,7 +161,7 @@ FacZilla custom changes are also released under MIT License.
 
 ---
 
-**Last Updated**: 2026-12-21
+**Last Updated**: 2026-12-22
 ---
 
 ## Upstream Sync Log
@@ -172,3 +172,9 @@ FacZilla custom changes are also released under MIT License.
 - Conflict: README.md badge block — resolved taking the upstream side (new Español badge); FacZilla branding header preserved.
 - Verified: all FacZilla customizations intact (`openai.py` language param, `opencc_postprocess.py`); all 257 `.py` files pass `py_compile`.
 - Branch: `sync/upstream-main-20261222`, then `main` fast-forwarded to the merge commit.
+
+### 2026-12-22 — CI fixes (commit 1983fc95)
+
+- **build.yml** (fork's "Build and Test ChatBuddy"): was failing instantly with 0 jobs on every run since it was added (468f2e53, 2026-12-21). Root cause: the multi-line `python -c` script in the "Validate OpenCC module" step had code lines at column 0, which terminated the YAML block scalar early — GitHub could not parse the workflow file at all. Fixed by making the validation single-line; also slimmed the install to `OpenCC` only (the module imports nothing else from the server package — full dependency install + test suite already run in `test.yml`), switched to Python 3.10 (matches upstream `test.yml` and the requirements.txt recommendation), and pointed the tag-build job at the repo-root `Dockerfile` (`main/xiaozhi-server/` has no Dockerfile). Verified: `OpenCC OK: 測試` on the runner.
+- **build-base-image.yml / docker-image.yml**: both logged into ghcr.io with `secrets.TOKEN`, which was never set (repo secret list was empty) — login failed on every run. Switched to the built-in `secrets.GITHUB_TOKEN`; both workflows already declare `permissions: packages: write`, so no manual secret is needed. Login step verified passing on run 50966619608.
+- All four workflows now pass `actionlint` cleanly.
