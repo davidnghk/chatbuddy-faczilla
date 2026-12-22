@@ -162,3 +162,13 @@ FacZilla custom changes are also released under MIT License.
 ---
 
 **Last Updated**: 2026-12-21
+---
+
+## Upstream Sync Log
+
+### 2026-12-22 — Synced upstream/main @ 1c119ce8 (post-v0.9.9)
+
+- Merged 236 upstream commits since the 2026-09-11 sync point (6afc54a1): version bumps 0.9.7 → 0.9.8 → 0.9.9, TTS streaming/segmentation fixes, LLM thinking-block filtering (ThinkTagFilter), local ASR instance reuse, MCP per-agent tool controls, WebSocket ping keepalive docs, security fixes (SM2 CVE-2026-73567, whitelist route guard, silent token refresh), and a large test-suite expansion.
+- Conflict: README.md badge block — resolved taking the upstream side (new Español badge); FacZilla branding header preserved.
+- Verified: all FacZilla customizations intact (`openai.py` language param, `opencc_postprocess.py`); all 257 `.py` files pass `py_compile`.
+- Branch: `sync/upstream-main-20261222`, then `main` fast-forwarded to the merge commit.
