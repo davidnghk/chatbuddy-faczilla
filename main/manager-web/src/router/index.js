@@ -179,6 +179,14 @@ const routes = [
       return import('../views/AddressBookManagement.vue')
     }
   },
+  // M2: 客户上下文管理
+  {
+    path: '/client-context-management',
+    name: 'ClientContextManagement',
+    component: function () {
+      return import('../views/cbcontext/ClientContextManagement.vue')
+    }
+  },
 ]
 const router = new VueRouter({
   base: process.env.VUE_APP_PUBLIC_PATH || '/',

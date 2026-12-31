@@ -96,6 +96,7 @@ class Dialogue:
     def get_llm_dialogue_with_memory(
             self, memory_str: str = None, voiceprint_config: dict = None,
             current_speaker: str = None, knowledge_str: str = None,
+            context_str: str = None,
     ) -> List[Dict[str, str]]:
         # 构建对话
         dialogue = []
@@ -127,6 +128,15 @@ class Dialogue:
                 full_prompt = re.sub(
                     r"<knowledge>.*?</knowledge>",
                     f"<knowledge>\n{knowledge_str}\n</knowledge>",
+                    full_prompt,
+                    flags=re.DOTALL,
+                )
+
+            # M2: 填充客户上下文
+            if context_str is not None:
+                full_prompt = re.sub(
+                    r"<client_context>.*?</client_context>",
+                    f"<client_context>\n{context_str}\n</client_context>",
                     full_prompt,
                     flags=re.DOTALL,
                 )
