@@ -51,6 +51,14 @@ Milestones: M1 knowledge base -> M2 client context -> M3 notifications -> M4 W-0
 - Fail-open: knowledge failures don't break dialogue
 - Token limits: pinned≤600, retrieved≤1200, top_k≤4
 
+**manager-web UI**: Wiki knowledge management console
+- `src/views/WikiManagement.vue` — Wiki space/page CRUD, submit/approve/reject/retire workflow, version history dialog
+- `src/apis/module/wikiKnowledge.js` — API module for wiki space/page endpoints + agent knowledge binding
+- Route: `/wiki-management` (lazy-loaded)
+- HeaderBar nav entry gated by `featureStatus.knowledgeBase`
+- `featureManager.js` — `wikiManagement` feature toggle (default off, shown in feature management UI)
+- i18n: `wikiManagement.*` labels in zh_CN + en
+
 **Acceptance tests**: `tests/test_ac_k1_k8.py`
 - AC-K1: Dataset binding + citation
 - AC-K2: Wiki status filter (draft/in_review/retired = 0 hits)
@@ -68,6 +76,8 @@ Milestones: M1 knowledge base -> M2 client context -> M3 notifications -> M4 W-0
 - `main/xiaozhi-server/core/providers/knowledge/` (provider base + local provider)
 - `main/xiaozhi-server/core/connection.py` (knowledge initialization + retrieval)
 - `main/xiaozhi-server/core/utils/dialogue.py` (knowledge injection)
+- `main/manager-web/src/views/WikiManagement.vue` (Wiki management UI)
+- `main/manager-web/src/apis/module/wikiKnowledge.js` (API module)
 - `tests/test_ac_k1_k8.py` (acceptance tests)
 
 **Design docs**: See `docs/design/chatbuddy-agent-features-2026-12-31/`
