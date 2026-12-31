@@ -97,7 +97,7 @@ public class WikiPageController {
         Long currentUserId = SecurityUser.getUserId();
         entity.setId(id);
         wikiPageService.update(entity, currentUserId, diffSummary);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @DeleteMapping("/{id}")
@@ -105,7 +105,7 @@ public class WikiPageController {
     @RequiresPermissions("sys:role:normal")
     public Result<Void> delete(@PathVariable String id) {
         wikiPageService.delete(new String[]{id});
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @PostMapping("/{id}/submit")
@@ -114,7 +114,7 @@ public class WikiPageController {
     public Result<Void> submitForReview(@PathVariable String id) {
         Long currentUserId = SecurityUser.getUserId();
         wikiPageService.submitForReview(id, currentUserId);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @PostMapping("/{id}/approve")
@@ -123,7 +123,7 @@ public class WikiPageController {
     public Result<Void> approve(@PathVariable String id) {
         Long currentUserId = SecurityUser.getUserId();
         wikiPageService.approve(id, currentUserId);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @PostMapping("/{id}/reject")
@@ -133,7 +133,7 @@ public class WikiPageController {
                                @RequestParam(required = false) String reason) {
         Long currentUserId = SecurityUser.getUserId();
         wikiPageService.reject(id, currentUserId, reason);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @PostMapping("/{id}/retire")
@@ -142,7 +142,7 @@ public class WikiPageController {
     public Result<Void> retire(@PathVariable String id) {
         Long currentUserId = SecurityUser.getUserId();
         wikiPageService.retire(id, currentUserId);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @GetMapping("/{id}/versions")

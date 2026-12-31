@@ -90,7 +90,7 @@ public class WikiSpaceController {
     public Result<Void> update(@PathVariable String id, @RequestBody WikiSpaceEntity entity) {
         entity.setId(id);
         wikiSpaceService.update(entity);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @DeleteMapping("/{id}")
@@ -98,6 +98,6 @@ public class WikiSpaceController {
     @RequiresPermissions("sys:role:normal")
     public Result<Void> delete(@PathVariable String id) {
         wikiSpaceService.delete(new String[]{id});
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 }

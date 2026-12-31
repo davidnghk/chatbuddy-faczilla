@@ -54,7 +54,7 @@ public class AgentKnowledgeController {
     public Result<Void> updateBinding(@PathVariable String id, @RequestBody AgentKnowledgeEntity entity) {
         entity.setId(id);
         agentKnowledgeService.saveBinding(entity);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @DeleteMapping("/{id}")
@@ -62,7 +62,7 @@ public class AgentKnowledgeController {
     @RequiresPermissions("sys:role:normal")
     public Result<Void> deleteBinding(@PathVariable String id) {
         agentKnowledgeService.deleteBinding(id);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @PutMapping("/{id}/toggle")
@@ -71,7 +71,7 @@ public class AgentKnowledgeController {
     public Result<Void> toggleEnabled(@PathVariable String id,
                                       @RequestParam Integer enabled) {
         agentKnowledgeService.toggleEnabled(id, enabled);
-        return new Result<Void>().ok();
+        return new Result<Void>().ok(null);
     }
 
     @GetMapping("/agent/{agentId}/wiki-pages")

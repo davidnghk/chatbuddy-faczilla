@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import xiaozhi.common.constant.Constant;
 import xiaozhi.common.exception.ErrorCode;
 import xiaozhi.common.exception.RenException;
@@ -38,6 +39,8 @@ import xiaozhi.modules.correctword.vo.CorrectWordSimpleVO;
 import xiaozhi.modules.config.service.ConfigService;
 import xiaozhi.modules.device.entity.DeviceEntity;
 import xiaozhi.modules.device.service.DeviceService;
+import xiaozhi.modules.knowledge.entity.AgentKnowledgeEntity;
+import xiaozhi.modules.knowledge.service.AgentKnowledgeService;
 import xiaozhi.modules.model.entity.ModelConfigEntity;
 import xiaozhi.modules.model.service.ModelConfigService;
 import xiaozhi.modules.sys.dto.SysParamsDTO;
@@ -49,6 +52,7 @@ import xiaozhi.modules.voiceclone.service.VoiceCloneService;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class ConfigServiceImpl implements ConfigService {
     private final SysParamsService sysParamsService;
     private final DeviceService deviceService;
@@ -63,6 +67,7 @@ public class ConfigServiceImpl implements ConfigService {
     private final VoiceCloneService cloneVoiceService;
     private final AgentVoicePrintDao agentVoicePrintDao;
     private final CorrectWordFileService correctWordFileService;
+    private final AgentKnowledgeService agentKnowledgeService;
 
     @Override
     public Map<String, Object> getConfig(Boolean isCache) {
@@ -222,6 +227,23 @@ public class ConfigServiceImpl implements ConfigService {
         if (contextProviderEntity != null && contextProviderEntity.getContextProviders() != null
                 && !contextProviderEntity.getContextProviders().isEmpty()) {
             result.put("context_providers", contextProviderEntity.getContextProviders());
+        }
+
+        // M1: Agent Knowledge Base feature flag + bindings
+        // cb.feature.knowledge sys_param controls the feature (default false = 100% baseline behavior)
+        String knowledgeEnabled = sysParamsService.getValue("cb.feature.knowledge", true);
+        boolean kbEnabled = "true".equalsIgnoreCase(knowledgeEnabled);
+        result.put("cb_feature_knowledge", kbEnabled);
+        if (kbEnabled) {
+            try {
+                List<AgentKnowledgeEntity> kbBindings =
+                        agentKnowledgeService.getEnabledBindings(agent.getId());
+                result.put("knowledge_bindings", kbBindings);
+            } catch (Exception e) {
+                // Fail-open: knowledge retrieval failure must not break agent config
+                log.warn("Failed to load knowledge bindings for agent {}: {}", agent.getId(), e.getMessage());
+                result.put("knowledge_bindings", List.of());
+            }
         }
 
         // 获取声纹信息
