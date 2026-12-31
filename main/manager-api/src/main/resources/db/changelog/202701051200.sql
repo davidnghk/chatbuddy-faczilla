@@ -1,6 +1,14 @@
 -- ChatBuddy Agent Knowledge Base tables (M1: RAG + LLM Wiki)
 -- New tables only, with INFORMATION_SCHEMA checks for idempotency
 
+-- cb_knowledge_feature: Feature flag for knowledge base integration
+SET @param_exists = (SELECT COUNT(*) FROM sys_params WHERE param_code = 'cb.feature.knowledge');
+SET @sql = IF(@param_exists = 0, '
+INSERT INTO sys_params (id, param_code, param_value, value_type, param_type, remark, creator, create_date, updater, update_date)
+VALUES (202701051200, ''cb.feature.knowledge'', ''false'', ''boolean'', 1, ''Enable ChatBuddy Agent Knowledge Base feature (M1)'', NULL, NULL, NULL, NULL)
+', 'SELECT ''Feature flag cb.feature.knowledge already exists'' AS msg');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
 -- cb_wiki_space: Wiki spaces for organizing knowledge pages
 SET @table_exists = (SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cb_wiki_space');
 SET @sql = IF(@table_exists = 0, '
