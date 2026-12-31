@@ -23,6 +23,65 @@ Files added:
 
 Milestones: M1 knowledge base -> M2 client context -> M3 notifications -> M4 W-0631 connectors, all behind feature flags `cb.feature.knowledge` / `cb.feature.context` / `cb.feature.notify` (default off).
 
+### M1 Implementation (2026-12-31) — Agent Knowledge Base
+
+**Status**: Complete (pending QA review)
+
+**Feature flag**: `cb.feature.knowledge` (sys_params, default `false` = 100% baseline behavior)
+
+**Database migration**: `202701051200.sql` (5 new tables)
+- `cb_wiki_space` — Wiki spaces
+- `cb_wiki_page` — Wiki pages with versioning and approval workflow (draft→in_review→approved→retired)
+- `cb_wiki_page_ver` — Page version history
+- `cb_agent_knowledge` — Agent/template knowledge bindings (RAG datasets + wiki pages)
+- `cb_knowledge_trace` — Retrieval audit log (query, results, latency, fallback)
+
+**manager-api module**: `xiaozhi.modules.knowledge`
+- Entities: `WikiSpaceEntity`, `WikiPageEntity`, `WikiPageVerEntity`, `AgentKnowledgeEntity`, `KnowledgeTraceEntity`
+- Services: Wiki CRUD + versioning + approval workflow (self-approval forbidden)
+- Controllers: `/api/wiki-space`, `/api/wiki-page`, `/api/agent-knowledge`, `/api/knowledge-trace`
+- Integration: `ConfigServiceImpl.getAgentModels()` loads knowledge bindings when feature enabled
+
+**xiaozhi-server integration**: `core/providers/knowledge/`
+- `KnowledgeProviderBase` — abstract base class
+- `LocalKnowledgeProvider` — RAGFlow + wiki integration
+- Feature flag check: `cb_feature_knowledge` from private_config
+- Per-turn retrieval: query knowledge base before LLM call
+- Prompt injection: `<knowledge>` tag in system prompt via `dialogue.py`
+- Fail-open: knowledge failures don't break dialogue
+- Token limits: pinned≤600, retrieved≤1200, top_k≤4
+
+**manager-web UI**: Wiki knowledge management console
+- `src/views/WikiManagement.vue` — Wiki space/page CRUD, submit/approve/reject/retire workflow, version history dialog
+- `src/apis/module/wikiKnowledge.js` — API module for wiki space/page endpoints + agent knowledge binding
+- Route: `/wiki-management` (lazy-loaded)
+- HeaderBar nav entry gated by `featureStatus.knowledgeBase`
+- `featureManager.js` — `wikiManagement` feature toggle (default off, shown in feature management UI)
+- i18n: `wikiManagement.*` labels in zh_CN + en
+
+**Acceptance tests**: `tests/test_ac_k1_k8.py`
+- AC-K1: Dataset binding + citation
+- AC-K2: Wiki status filter (draft/in_review/retired = 0 hits)
+- AC-K3: Fallback test (20 unrelated questions)
+- AC-K4: Trace logging
+- AC-K5: Latency (requires live session)
+- AC-K6: Token limits
+- AC-K7: Disabled binding
+- AC-K8: Cross-agent isolation
+
+**Key files**:
+- `main/manager-api/src/main/resources/db/changelog/202701051200.sql`
+- `main/manager-api/src/main/java/xiaozhi/modules/knowledge/` (entities, DAOs, services, controllers)
+- `main/manager-api/src/main/java/xiaozhi/modules/config/service/impl/ConfigServiceImpl.java` (feature flag + bindings)
+- `main/xiaozhi-server/core/providers/knowledge/` (provider base + local provider)
+- `main/xiaozhi-server/core/connection.py` (knowledge initialization + retrieval)
+- `main/xiaozhi-server/core/utils/dialogue.py` (knowledge injection)
+- `main/manager-web/src/views/WikiManagement.vue` (Wiki management UI)
+- `main/manager-web/src/apis/module/wikiKnowledge.js` (API module)
+- `tests/test_ac_k1_k8.py` (acceptance tests)
+
+**Design docs**: See `docs/design/chatbuddy-agent-features-2026-12-31/`
+
 ---
 
 ## Summary

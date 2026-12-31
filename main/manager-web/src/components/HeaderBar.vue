@@ -83,6 +83,15 @@
           }" />
           <span class="nav-text">{{ $t("header.knowledgeBase") }}</span>
         </div>
+        <div v-if="featureStatus.knowledgeBase" class="equipment-management"
+          :class="{ 'active-tab': $route.path === '/wiki-management' }"
+          @click="handleRouter('wikiManagement')">
+          <img loading="lazy" alt="" src="@/assets/header/knowledge_base.png" :style="{
+            filter:
+              $route.path === '/wiki-management' ? 'brightness(0) invert(1)' : 'None',
+          }" />
+          <span class="nav-text">{{ $t("header.wikiManagement") }}</span>
+        </div>
         <div v-if="featureStatus.addressBook" class="equipment-management"
           :class="{ 'active-tab': $route.path === '/address-book-management' }"
           @click="handleRouter('addressBookManagement')">
@@ -208,6 +217,7 @@ export default {
         home: "/home",
         modelConfig: "/model-config",
         knowledgeBaseManagement: "/knowledge-base-management",
+        wikiManagement: "/wiki-management",
         addressBookManagement: "/address-book-management",
         voiceCloneManagement: "/voice-clone-management",
         voiceResourceManagement: "/voice-resource-management",

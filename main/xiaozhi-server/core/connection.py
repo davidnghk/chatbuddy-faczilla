@@ -149,6 +149,10 @@ class ConnectionHandler:
         self.memory = _memory
         self.intent = _intent
 
+        # M1: Agent Knowledge Base provider (feature flag: cb.feature.knowledge)
+        self.knowledge = None
+        self._knowledge_pinned = ""  # Pinned context loaded at session start
+
         # 为每个连接单独管理声纹识别
         self.voiceprint_provider = None
 
@@ -1100,6 +1104,40 @@ class ConnectionHandler:
         if modules.get("memory", None) is not None:
             self.memory = modules["memory"]
 
+        # M1: Initialize knowledge provider if feature enabled
+        self._initialize_knowledge()
+
+    def _initialize_knowledge(self):
+        """Initialize agent knowledge base provider (M1 feature)."""
+        # Check feature flag from private_config
+        kb_enabled = self.config.get("cb_feature_knowledge", False)
+        if not kb_enabled:
+            return
+
+        # Get agent_id from device binding
+        # Note: agent_id is resolved via device_id in manager-api
+        # For now, we'll use device_id as a proxy until we have proper agent_id resolution
+        # In production, this would come from the device->agent binding
+        try:
+            from core.providers.knowledge.local_provider import LocalKnowledgeProvider
+
+            self.knowledge = LocalKnowledgeProvider({
+                "MANAGER_API_URL": self.config.get("MANAGER_API_URL", "http://localhost:8002"),
+                "RAGFLOW_URL": self.config.get("RAGFLOW_URL", "http://localhost:9380"),
+                "KNOWLEDGE_TIMEOUT_MS": 800,
+                "CB_FEATURE_KNOWLEDGE": True,
+            })
+
+            # Set agent context (using device_id for now; will be proper agent_id in production)
+            # TODO: Resolve actual agent_id from device binding
+            self.knowledge.set_agent(self.device_id, self.session_id)
+
+            self.logger.bind(tag=TAG).info("Knowledge base provider initialized")
+        except Exception as e:
+            # Fail-open: knowledge initialization failure must not break connection
+            self.logger.bind(tag=TAG).warning(f"Failed to initialize knowledge provider: {e}")
+            self.knowledge = None
+
     def _initialize_memory(self):
         if self.memory is None:
             return
@@ -1273,6 +1311,19 @@ class ConnectionHandler:
                 )
                 memory_str = future.result()
 
+            # M1: Knowledge base retrieval (fail-open)
+            knowledge_str = None
+            if self.knowledge is not None and query:
+                try:
+                    future = asyncio.run_coroutine_threadsafe(
+                        self.knowledge.retrieve(query), self.loop
+                    )
+                    knowledge_str = future.result()
+                except Exception as e:
+                    # Fail-open: knowledge retrieval failure must not break dialogue
+                    self.logger.bind(tag=TAG).warning(f"Knowledge retrieval failed: {e}")
+                    knowledge_str = None
+
             if self._turn_cancelled(current_sentence_id):
                 return True
 
@@ -1305,7 +1356,7 @@ class ConnectionHandler:
                 llm_responses = self.llm.response_with_functions(
                     self.session_id,
                     self.dialogue.get_llm_dialogue_with_memory(
-                        memory_str, self.config.get("voiceprint", {}), speaker_for_system
+                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str
                     ),
                     functions=functions,
                     **cancel_kwargs,
@@ -1314,7 +1365,7 @@ class ConnectionHandler:
                 llm_responses = self.llm.response(
                     self.session_id,
                     self.dialogue.get_llm_dialogue_with_memory(
-                        memory_str, self.config.get("voiceprint", {}), speaker_for_system
+                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str
                     ),
                     **cancel_kwargs,
                 )

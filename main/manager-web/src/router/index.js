@@ -91,6 +91,13 @@ const routes = [
     }
   },
   {
+    path: '/wiki-management',
+    name: 'WikiManagement',
+    component: function () {
+      return import('../views/WikiManagement.vue')
+    }
+  },
+  {
     path: '/server-side-management',
     name: 'ServerSideManager',
     component: function () {

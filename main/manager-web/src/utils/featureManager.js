@@ -39,6 +39,11 @@ class FeatureManager {
                 name: 'feature.addressBook.name',
                 enabled: false,
                 description: 'feature.addressBook.description'
+            },
+            wikiManagement: {
+                name: 'feature.wikiManagement.name',
+                enabled: false,
+                description: 'feature.wikiManagement.description'
             }
         };
         this.currentFeatures = { ...this.defaultFeatures }; // 当前内存中的配置
@@ -225,7 +230,7 @@ class FeatureManager {
                     paramValue: JSON.stringify({
                         features: config,
                         groups: {
-                            featureManagement: ["voiceprintRecognition", "voiceClone", "knowledgeBase", "mcpAccessPoint", "addressBook"],
+                            featureManagement: ["voiceprintRecognition", "voiceClone", "knowledgeBase", "mcpAccessPoint", "addressBook", "wikiManagement"],
                             voiceManagement: ["vad", "asr"]
                         }
                     }),
