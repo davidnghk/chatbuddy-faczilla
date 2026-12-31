@@ -153,6 +153,9 @@ class ConnectionHandler:
         self.knowledge = None
         self._knowledge_pinned = ""  # Pinned context loaded at session start
 
+        # M2: Agent Client Context provider (feature flag: cb.feature.context)
+        self.context = None
+
         # 为每个连接单独管理声纹识别
         self.voiceprint_provider = None
 
@@ -1107,6 +1110,9 @@ class ConnectionHandler:
         # M1: Initialize knowledge provider if feature enabled
         self._initialize_knowledge()
 
+        # M2: Initialize context provider if feature enabled
+        self._initialize_context()
+
     def _initialize_knowledge(self):
         """Initialize agent knowledge base provider (M1 feature)."""
         # Check feature flag from private_config
@@ -1137,6 +1143,28 @@ class ConnectionHandler:
             # Fail-open: knowledge initialization failure must not break connection
             self.logger.bind(tag=TAG).warning(f"Failed to initialize knowledge provider: {e}")
             self.knowledge = None
+
+    def _initialize_context(self):
+        """Initialize agent client context provider (M2 feature)."""
+        # Check feature flag from private_config
+        ctx_enabled = self.config.get("cb_feature_context", False)
+        if not ctx_enabled:
+            return
+
+        try:
+            from core.providers.context.agent_context_provider import AgentContextProvider
+
+            self.context = AgentContextProvider({
+                "manager_api_url": self.config.get("MANAGER_API_URL", "http://localhost:8002"),
+                "timeout": 0.8,
+                "cache_ttl": 300,
+            })
+
+            self.logger.bind(tag=TAG).info("Agent context provider initialized")
+        except Exception as e:
+            # Fail-open: context initialization failure must not break connection
+            self.logger.bind(tag=TAG).warning(f"Failed to initialize context provider: {e}")
+            self.context = None
 
     def _initialize_memory(self):
         if self.memory is None:
@@ -1324,6 +1352,21 @@ class ConnectionHandler:
                     self.logger.bind(tag=TAG).warning(f"Knowledge retrieval failed: {e}")
                     knowledge_str = None
 
+            # M2: Client context retrieval (fail-open)
+            context_str = None
+            if self.context is not None:
+                try:
+                    future = asyncio.run_coroutine_threadsafe(
+                        self.context.retrieve(query, self.device_id, self.session_id), self.loop
+                    )
+                    result = future.result()
+                    if result.get("success") and result.get("projectedData"):
+                        context_str = result["projectedData"]
+                except Exception as e:
+                    # Fail-open: context retrieval failure must not break dialogue
+                    self.logger.bind(tag=TAG).warning(f"Context retrieval failed: {e}")
+                    context_str = None
+
             if self._turn_cancelled(current_sentence_id):
                 return True
 
@@ -1356,7 +1399,7 @@ class ConnectionHandler:
                 llm_responses = self.llm.response_with_functions(
                     self.session_id,
                     self.dialogue.get_llm_dialogue_with_memory(
-                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str
+                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str, context_str
                     ),
                     functions=functions,
                     **cancel_kwargs,
@@ -1365,7 +1408,7 @@ class ConnectionHandler:
                 llm_responses = self.llm.response(
                     self.session_id,
                     self.dialogue.get_llm_dialogue_with_memory(
-                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str
+                        memory_str, self.config.get("voiceprint", {}), speaker_for_system, knowledge_str, context_str
                     ),
                     **cancel_kwargs,
                 )
